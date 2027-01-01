@@ -11,17 +11,64 @@ body {
 }
 
 .wrap {
-  max-width: 740px;
+  max-width: 760px;
   margin: 0 auto;
+}
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #1e293b;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tx-star {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font: 800 18px/1.1 system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.08em;
+  color: #f8fafc;
+}
+
+.brand-sub {
+  font: 500 12px system-ui, sans-serif;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.rail-badge {
+  background: rgba(16, 185, 129, 0.12);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  font: 700 11px system-ui, sans-serif;
+  padding: 5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
 .top-bar {
   display: flex;
   gap: 8px;
   margin-bottom: 10px;
+  flex-wrap: wrap;
 }
 
 select,
+#recipientEmail,
 .upload-btn {
   background: #1e293b;
   color: #fff;
@@ -31,8 +78,10 @@ select,
   font-size: 15px;
 }
 
-select {
+select,
+#recipientEmail {
   flex: 1;
+  min-width: 190px;
 }
 
 .upload-btn {
@@ -99,7 +148,7 @@ select {
 }
 
 .chk-input {
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.85);
   border: none;
   border-bottom: 1.5px solid #475569;
   color: #0f172a;
@@ -181,7 +230,7 @@ select {
 }
 
 canvas {
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.9);
   border-bottom: 1.5px solid #1e3a5f;
   width: 100%;
   height: 64px;
@@ -217,6 +266,7 @@ canvas {
   justify-content: center;
   align-items: center;
   font: 700 15px monospace;
+  color: #000;
   position: relative;
   z-index: 1;
 }
@@ -224,6 +274,7 @@ canvas {
 .micr-bar input {
   font: 700 16px monospace;
   text-align: center;
+  color: #000;
   border: 1px solid #cbd5e1;
   border-radius: 4px;
   padding: 4px;
@@ -284,16 +335,22 @@ canvas {
   display: flex;
   gap: 8px;
   margin-top: 14px;
+  flex-wrap: wrap;
 }
 
 .btn {
   flex: 1;
-  padding: 15px;
+  min-width: 150px;
+  padding: 14px 10px;
   color: #fff;
-  font: 800 15px system-ui, sans-serif;
+  font: 800 14px system-ui, sans-serif;
   border: none;
   border-radius: 8px;
   cursor: pointer;
+}
+
+.btn-purple {
+  background: #7c3aed;
 }
 
 .btn-blue {
@@ -302,6 +359,64 @@ canvas {
 
 .btn-green {
   background: #10b981;
+}
+
+.btn-dark {
+  background: #334155;
+}
+
+.site-footer {
+  margin-top: 22px;
+  padding: 14px 0 6px;
+  border-top: 1px solid #1e293b;
+  text-align: center;
+  color: #94a3b8;
+  font: 400 12px/1.5 system-ui, -apple-system, sans-serif;
+}
+
+.footer-main strong {
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.footer-sub {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 3px;
+}
+
+.exit-scan {
+  display: none;
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  z-index: 99;
+}
+
+body.scan-mode .site-header,
+body.scan-mode .top-bar,
+body.scan-mode .actions,
+body.scan-mode .site-footer,
+body.scan-mode .clear-link {
+  display: none !important;
+}
+
+body.scan-mode .check-front,
+body.scan-mode .check-back {
+  border: 14px solid #fff;
+  outline: 2px solid #000;
+  margin-bottom: 20px;
+}
+
+body.scan-mode .exit-scan {
+  display: block !important;
 }
 
 @media (max-width: 600px) {
@@ -335,10 +450,13 @@ canvas {
     max-width: 6in;
     margin: 0;
   }
+  .site-header,
   .top-bar,
   .actions,
+  .site-footer,
   .clear-link,
-  .label {
+  .label,
+  .exit-scan {
     display: none !important;
   }
   .check-front,
@@ -361,87 +479,4 @@ canvas {
     font-size: 11px !important;
     padding: 1px !important;
   }
-}
-.site-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 0 16px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid #1e293b;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.brand-group {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.tx-star {
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-}
-
-.brand-name {
-  font: 800 18px/1.1 system-ui, -apple-system, sans-serif;
-  letter-spacing: 0.08em;
-  color: #f8fafc;
-}
-
-.brand-sub {
-  font: 500 12px system-ui, sans-serif;
-  color: #94a3b8;
-  margin-top: 2px;
-}
-
-.rail-badge {
-  background: rgba(16, 185, 129, 0.12);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.3);
-  font: 700 11px system-ui, sans-serif;
-  padding: 5px 10px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-@media print {
-  .site-header {
-    display: none !important;
-  }
-}
-
-body.scan-mode .site-header {
-  display: none !important;
-}
-.site-footer {
-  margin-top: 24px;
-  padding: 16px 0 8px;
-  border-top: 1px solid #1e293b;
-  text-align: center;
-  color: #94a3b8;
-  font: 400 12px/1.5 system-ui, -apple-system, sans-serif;
-}
-
-.footer-main strong {
-  color: #e2e8f0;
-  font-weight: 600;
-}
-
-.footer-sub {
-  font-size: 11px;
-  color: #64748b;
-  margin-top: 4px;
-}
-
-@media print {
-  .site-footer {
-    display: none !important;
-  }
-}
-
-body.scan-mode .site-footer {
-  display: none !important;
 }
