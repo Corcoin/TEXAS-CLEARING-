@@ -1,8 +1,7 @@
 const MY_BIZ = "Texas Clearing LLC";
-const MY_EMAIL = "your-email@example.com";
 const FEE_AMOUNT = 1.50;
-const STORE_KEY = "cr_saved_accounts";
-const LOGO_KEY = "cr_saved_logo";
+const STORE_KEY = "tc_saved_accounts";
+const LOGO_KEY = "tc_saved_logo";
 
 const DEFAULT_LOGO =
   "data:image/svg+xml;utf8," +
