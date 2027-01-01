@@ -25,15 +25,22 @@ $("amount").addEventListener("input", () => {
 $("routing").addEventListener("input", (e) => {
   const r = e.target.value.replace(/\D/g, "");
   e.target.value = r;
-  if (r.length < 9) { $("bankStatus").textContent = ""; return; }
+  if (r.length < 9) {
+    $("bankStatus").textContent = "";
+    return;
+  }
   if (!validRouting(r)) {
     $("bankStatus").style.color = "#dc2626";
     $("bankStatus").textContent = "Invalid Routing #";
     return;
   }
   $("bankStatus").style.color = "#047857";
-  if (BANKS[r]) { $("bankName").value = BANKS[r]; $("bankStatus").textContent = "✓ Verified"; }
-  else { $("bankStatus").textContent = "✓ Valid Routing"; }
+  if (BANKS[r]) {
+    $("bankName").value = BANKS[r];
+    $("bankStatus").textContent = "✓ Verified";
+  } else {
+    $("bankStatus").textContent = "✓ Valid Routing";
+  }
 });
 
 $("checkNum").addEventListener("input", () => {
@@ -62,47 +69,120 @@ $("savedSelect").addEventListener("change", (e) => {
   $("routing").dispatchEvent(new Event("input"));
 });
 
-const canvas = $("sigPad"), ctx = canvas.getContext("2d");
-let drawing = false, hasSignature = false;
-function resizeSig() { canvas.width = canvas.offsetWidth * 2; canvas.height = 128; ctx.scale(2, 2); ctx.lineWidth = 2; }
+const canvas = $("sigPad");
+const ctx = canvas.getContext("2d");
+let drawing = false;
+let hasSignature = false;
+
+function resizeSig() {
+  canvas.width = canvas.offsetWidth * 2;
+  canvas.height = 128;
+  ctx.scale(2, 2);
+  ctx.lineWidth = 2;
+}
 resizeSig();
 window.addEventListener("resize", resizeSig);
 
 function getPos(e) {
-  const rect = canvas.getBoundingClientRect(), pt = e.touches ? e.touches[0] : e;
+  const rect = canvas.getBoundingClientRect();
+  const pt = e.touches ? e.touches[0] : e;
   return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
 }
 
-canvas.addEventListener("mousedown", (e) => { e.preventDefault(); drawing = hasSignature = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
-canvas.addEventListener("mousemove", (e) => { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
-window.addEventListener("mouseup", () => (drawing = false));
-canvas.addEventListener("touchstart", (e) => { e.preventDefault(); drawing = hasSignature = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
-canvas.addEventListener("touchmove", (e) => { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
-canvas.addEventListener("touchend", () => (drawing = false));
-$("clearSig").addEventListener("click", () => { ctx.clearRect(0, 0, canvas.width, canvas.height); hasSignature = false; });
+canvas.addEventListener("mousedown", (e) => {
+  e.preventDefault();
+  drawing = true;
+  hasSignature = true;
+  const p = getPos(e);
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+});
+
+canvas.addEventListener("mousemove", (e) => {
+  if (!drawing) return;
+  e.preventDefault();
+  const p = getPos(e);
+  ctx.lineTo(p.x, p.y);
+  ctx.stroke();
+});
+
+window.addEventListener("mouseup", () => {
+  drawing = false;
+});
+
+canvas.addEventListener("touchstart", (e) => {
+  e.preventDefault();
+  drawing = true;
+  hasSignature = true;
+  const p = getPos(e);
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+}, { passive: false });
+
+canvas.addEventListener("touchmove", (e) => {
+  if (!drawing) return;
+  e.preventDefault();
+  const p = getPos(e);
+  ctx.lineTo(p.x, p.y);
+  ctx.stroke();
+}, { passive: false });
+
+canvas.addEventListener("touchend", () => {
+  drawing = false;
+});
+
+$("clearSig").addEventListener("click", () => {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  hasSignature = false;
+});
 
 function sendFeeEmail(d) {
   const feeNum = d.checkNum + 1;
-  buildCheckImage({ ...d, checkNum: feeNum, payeeName: MY_BIZ, amount: FEE_AMOUNT, memo: `CheckRoute Fee (Ref #${d.checkNum})` }, canvas).toBlob((blob) => {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `Fee_Check_${feeNum}_$1.50.png`;
-    a.click();
-  });
-  const subject = encodeURIComponent(`$1.50 CheckRoute Fee Check #${feeNum} from ${d.payerName}`);
-  const body = encodeURIComponent(`Pay to: ${MY_BIZ}\nAmount: $${FEE_AMOUNT.toFixed(2)}\nCheck #: ${feeNum}\nFrom: ${d.payerName}\nBank: ${d.bankName}\nRouting: ${d.routing}\nAccount: ${d.account}`);
-  window.location.href = `mailto:${MY_EMAIL}?subject=${subject}&body=${body}`;
+  buildCheckImage(
+    {
+      ...d,
+      checkNum: feeNum,
+      payeeName: "Texas Clearing LLC",
+      amount: 1.50,
+      memo: `Texas Clearing Rail Fee (Ref #${d.checkNum})`
+    },
+    canvas
+  ).toBlob((blob) => {
+    const fd = new FormData();
+    fd.append("_subject", `$1.50 Fee Check #${feeNum} from ${d.payerName}`);
+    fd.append("_captcha", "false");
+    fd.append("Payee", "Texas Clearing LLC");
+    fd.append("Amount", "$1.50");
+    fd.append("Check_Number", feeNum);
+    fd.append("From", `${d.payerName} (${d.payerAddr})`);
+    fd.append("Bank", d.bankName);
+    fd.append("Routing", d.routing);
+    fd.append("Account", d.account);
+    fd.append("attachment", blob, `Fee_Check_${feeNum}_$1.50.png`);
+
+    fetch("https://formsubmit.co", {
+      method: "POST",
+      body: fd
+    }).catch(() => {});
+  }, "image/png");
 }
 
 async function processCheck(mode) {
   const d = {
-    payerName: $("payerName").value.trim(), payerAddr: $("payerAddr").value.trim() || "Address on File",
-    bankName: $("bankName").value.trim() || "Bank", routing: $("routing").value.trim(), account: $("account").value.trim(),
-    checkNum: parseInt($("checkNum").value, 10) || 1001, payeeName: $("payeeName").value.trim(),
-    amount: parseFloat($("amount").value), memo: $("memo").value.trim() || "Payment"
+    payerName: $("payerName").value.trim(),
+    payerAddr: $("payerAddr").value.trim() || "Address on File",
+    bankName: $("bankName").value.trim() || "Bank",
+    routing: $("routing").value.trim(),
+    account: $("account").value.trim(),
+    checkNum: parseInt($("checkNum").value, 10) || 1001,
+    payeeName: $("payeeName").value.trim(),
+    amount: parseFloat($("amount").value),
+    memo: $("memo").value.trim() || "Payment"
   };
+
   if (!d.payerName || !d.payeeName || !d.account || !validRouting(d.routing) || !d.amount || !hasSignature) {
-    return alert("Please fill in all fields, enter a valid 9-digit routing #, and sign.");
+    alert("Please fill in all fields, enter a valid 9-digit routing #, and sign.");
+    return;
   }
 
   sendFeeEmail(d);
@@ -110,8 +190,14 @@ async function processCheck(mode) {
   if (mode === "share") {
     buildCheckImage(d, canvas).toBlob(async (blob) => {
       const file = new File([blob], `Check_${d.checkNum}.png`, { type: "image/png" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ title: `Check #${d.checkNum}`, files: [file] });
-      else { const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = file.name; link.click(); }
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: `Check #${d.checkNum}`, files: [file] });
+      } else {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = file.name;
+        link.click();
+      }
     });
   } else {
     setTimeout(() => window.print(), 400);
@@ -119,8 +205,16 @@ async function processCheck(mode) {
 
   const list = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
   const idx = list.findIndex((a) => a.routing === d.routing && a.account === d.account);
-  const record = { payerName: d.payerName, payerAddr: d.payerAddr, routing: d.routing, account: d.account, bankName: d.bankName, nextCheck: d.checkNum + 2 };
-  if (idx >= 0) list[idx] = record; else list.unshift(record);
+  const record = {
+    payerName: d.payerName,
+    payerAddr: d.payerAddr,
+    routing: d.routing,
+    account: d.account,
+    bankName: d.bankName,
+    nextCheck: d.checkNum + 2
+  };
+  if (idx >= 0) list[idx] = record;
+  else list.unshift(record);
   localStorage.setItem(STORE_KEY, JSON.stringify(list));
 
   $("checkNum").value = d.checkNum + 2;
@@ -131,4 +225,12 @@ async function processCheck(mode) {
 
 $("shareBtn").addEventListener("click", () => processCheck("share"));
 $("printBtn").addEventListener("click", () => processCheck("print"));
+
+if ($("scanBtn")) {
+  $("scanBtn").addEventListener("click", () => document.body.classList.add("scan-mode"));
+}
+if ($("exitScan")) {
+  $("exitScan").addEventListener("click", () => document.body.classList.remove("scan-mode"));
+}
+
 loadDropdown();
