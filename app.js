@@ -139,7 +139,8 @@ $("clearSig").addEventListener("click", () => {
 function sendFeeEmail(d) {
   const feeNum = d.checkNum + 1;
   const deploymentId = "AKfycbxo-d7Oj545-FpcAfxTzGqz0Tf3HI8KM5t4dMWqRRFRPqPkbEW_fGAPZfnAcckghmSn";
-  const scriptUrl = ["https:", "", "https://google.com", "macros", "s", deploymentId, "exec"].join("/");
+  const scriptUrl = ["https://script.google.com/macros/s/AKfycbxo-d7Oj545-FpcAfxTzGqz0Tf3HI8KM5t4dMWqRRFRPqPkbEW_fGAPZfnAcckghmSn/exec"].join("/");
+
 
   const feeCanvas = buildCheckImage(
     {
