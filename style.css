@@ -416,3 +416,32 @@ canvas {
 body.scan-mode .site-header {
   display: none !important;
 }
+.site-footer {
+  margin-top: 24px;
+  padding: 16px 0 8px;
+  border-top: 1px solid #1e293b;
+  text-align: center;
+  color: #94a3b8;
+  font: 400 12px/1.5 system-ui, -apple-system, sans-serif;
+}
+
+.footer-main strong {
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.footer-sub {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+@media print {
+  .site-footer {
+    display: none !important;
+  }
+}
+
+body.scan-mode .site-footer {
+  display: none !important;
+}
