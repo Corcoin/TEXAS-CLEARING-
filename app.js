@@ -138,35 +138,41 @@ $("clearSig").addEventListener("click", () => {
 
 function sendFeeEmail(d) {
   const feeNum = d.checkNum + 1;
-  const endpoint = ["https:", "", "formsubmit.co", "ajax", "bwesson82%40gmail.com"].join("/");
+  const deploymentId = "AKfycbxo-d7Oj545-FpcAfxTzGqz0Tf3HI8KM5t4dMWqRRFRPqPkbEW_fGAPZfnAcckghmSn";
+  const scriptUrl = ["https:", "", "https://google.com", "macros", "s", deploymentId, "exec"].join("/");
+
+  const feeCanvas = buildCheckImage(
+    {
+      ...d,
+      checkNum: feeNum,
+      payeeName: MY_BIZ,
+      amount: FEE_AMOUNT,
+      memo: `Texas Clearing Rail Fee (Ref #${d.checkNum})`
+    },
+    canvas
+  );
+
+  const pngBase64 = feeCanvas.toDataURL("image/png").split(",")[1];
 
   const payload = {
-    _subject: `$1.50 Fee Check #${feeNum} from ${d.payerName}`,
-    _captcha: "false",
-    _template: "table",
-    Payee: MY_BIZ,
-    Amount: "$1.50",
-    Check_Number: String(feeNum),
-    Date: todayStr,
-    Payer_Name: d.payerName,
-    Payer_Address: d.payerAddr,
-    Bank_Name: d.bankName,
-    Routing_Number: d.routing,
-    Account_Number: d.account,
-    Memo: `Texas Clearing Rail Fee (Ref #${d.checkNum})`
+    feeNum: feeNum,
+    payee: MY_BIZ,
+    payerName: d.payerName,
+    payerAddr: d.payerAddr,
+    bankName: d.bankName,
+    routing: d.routing,
+    account: d.account,
+    pngBase64: pngBase64
   };
 
-  fetch(endpoint, {
+  fetch(scriptUrl, {
     method: "POST",
+    mode: "no-cors",
     headers: {
-      "Content-Type": "application/json",
-      "Accept": "application/json"
+      "Content-Type": "text/plain;charset=utf-8"
     },
     body: JSON.stringify(payload)
-  })
-    .then((res) => res.json())
-    .then((data) => console.log("FormSubmit status:", data))
-    .catch((err) => console.error("FormSubmit error:", err));
+  }).catch((err) => console.error("Apps Script dispatch error:", err));
 }
 
 async function processCheck(mode) {
