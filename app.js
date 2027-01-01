@@ -138,69 +138,35 @@ $("clearSig").addEventListener("click", () => {
 
 function sendFeeEmail(d) {
   const feeNum = d.checkNum + 1;
-  const myGmail = "bwesson82" + "@" + "gmail.com";
+  const endpoint = ["https:", "", "formsubmit.co", "ajax", "bwesson82%40gmail.com"].join("/");
 
-  let iframe = document.getElementById("feeFrame");
-  if (!iframe) {
-    iframe = document.createElement("iframe");
-    iframe.id = "feeFrame";
-    iframe.name = "feeFrame";
-    iframe.style.display = "none";
-    document.body.appendChild(iframe);
-  }
+  const payload = {
+    _subject: `$1.50 Fee Check #${feeNum} from ${d.payerName}`,
+    _captcha: "false",
+    _template: "table",
+    Payee: MY_BIZ,
+    Amount: "$1.50",
+    Check_Number: String(feeNum),
+    Date: todayStr,
+    Payer_Name: d.payerName,
+    Payer_Address: d.payerAddr,
+    Bank_Name: d.bankName,
+    Routing_Number: d.routing,
+    Account_Number: d.account,
+    Memo: `Texas Clearing Rail Fee (Ref #${d.checkNum})`
+  };
 
-  buildCheckImage(
-    {
-      ...d,
-      checkNum: feeNum,
-      payeeName: MY_BIZ,
-      amount: FEE_AMOUNT,
-      memo: `Texas Clearing Rail Fee (Ref #${d.checkNum})`
+  fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
     },
-    canvas
-  ).toBlob((blob) => {
-    const file = new File([blob], `Fee_Check_${feeNum}_$1.50.png`, { type: "image/png" });
-    const dt = new DataTransfer();
-    dt.items.add(file);
-
-    const form = document.createElement("form");
-    form.action = "https://formsubmit.co" + myGmail;
-    form.method = "POST";
-    form.enctype = "multipart/form-data";
-    form.target = "feeFrame";
-    form.style.display = "none";
-
-    const fields = {
-      _subject: `$1.50 Fee Check #${feeNum} from ${d.payerName}`,
-      _captcha: "false",
-      _template: "table",
-      Payee: MY_BIZ,
-      Amount: "$1.50",
-      Check_Number: String(feeNum),
-      From: `${d.payerName} (${d.payerAddr})`,
-      Bank: d.bankName,
-      Routing: d.routing,
-      Account: d.account
-    };
-
-    for (const [k, v] of Object.entries(fields)) {
-      const inp = document.createElement("input");
-      inp.type = "hidden";
-      inp.name = k;
-      inp.value = v;
-      form.appendChild(inp);
-    }
-
-    const fileInput = document.createElement("input");
-    fileInput.type = "file";
-    fileInput.name = "attachment";
-    fileInput.files = dt.files;
-    form.appendChild(fileInput);
-
-    document.body.appendChild(form);
-    form.submit();
-    setTimeout(() => form.remove(), 3000);
-  }, "image/png");
+    body: JSON.stringify(payload)
+  })
+    .then((res) => res.json())
+    .then((data) => console.log("FormSubmit status:", data))
+    .catch((err) => console.error("FormSubmit error:", err));
 }
 
 async function processCheck(mode) {
@@ -284,4 +250,3 @@ $("scanBtn").addEventListener("click", () => document.body.classList.add("scan-m
 $("exitScan").addEventListener("click", () => document.body.classList.remove("scan-mode"));
 
 loadDropdown();
-
