@@ -1,4 +1,4 @@
-const MY_BIZ = "Your Business Name LLC";
+const MY_BIZ = "Texas Clearing LLC";
 const MY_EMAIL = "your-email@example.com";
 const FEE_AMOUNT = 1.50;
 const STORE_KEY = "cr_saved_accounts";
